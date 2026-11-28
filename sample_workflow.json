@@ -1,0 +1,10 @@
+{
+  "name": "Sample: website check",
+  "nodes": [
+    {"name": "Every 15 minutes", "type": "n8n-nodes-base.scheduleTrigger", "parameters": {}},
+    {"name": "Check website status", "type": "n8n-nodes-base.httpRequest", "parameters": {}},
+    {"name": "Is the site down?", "type": "n8n-nodes-base.if", "parameters": {}},
+    {"name": "Email: site down", "type": "n8n-nodes-base.gmail", "parameters": {}}
+  ],
+  "connections": {}
+}
