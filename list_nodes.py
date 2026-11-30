@@ -35,12 +35,23 @@ def main():
     print(f"Workflow: {workflow.get('name', '(no name)')}")
     print(f"Nodes: {len(nodes)}\n")
     trigger_count = 0
+    type_counts = {}
+
     for i, node in enumerate(nodes, start=1):
         print(f"{i:>2}. {node['name']:<30} {short_type(node['type'])}")
         if "Trigger" in node["type"]:
             trigger_count += 1
+        t = short_type(node["type"])
+        if t in type_counts:
+                type_counts[t] += 1
+        else:
+            type_counts[t] = 1
+           
 
     print(f"\nTrigger nodes: {trigger_count}")
+    print("\nBy type:")
+    for t, count in type_counts.items():
+        print(f" {t:<20} {count}")
 
 if __name__ == "__main__":   # run main() only when this file is run directly
     main()
