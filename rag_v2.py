@@ -9,6 +9,7 @@ import urllib.request
 import string
 import os
 from dotenv import load_dotenv
+import time
 
 VAULT = Path(r"C:\ai-stack\Zilla Vault\04 Sources")
 load_dotenv()
@@ -52,6 +53,15 @@ def retrieve(question, k=3):
     scored = [(score(question, text, name), name) for name, text in notes.items()]
     scored.sort(reverse=True)
     return scored[:k]
+def ask(prompt, model):
+    body = json.dumps({"model": model, "prompt": prompt, "stream": False, "think": False}).encode()
+    req = urllib.request.Request("http://localhost:11434/api/generate",
+                                 data=body, headers={"Content-Type": "application/json"})
+    start = time.time()
+    with urllib.request.urlopen(req) as resp:
+        reply = json.loads(resp.read())
+    seconds = time.time() - start
+    return reply["response"], seconds
 if __name__ == "__main__":
     question = input("ask your vault: ")
     results = retrieve(question)
