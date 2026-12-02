@@ -1,0 +1,73 @@
+# rag_v1.py — RAG heartbeat (Track D, 29 Nov)
+# Ask a question, find the most relevant note in my vault, let local Qwen answer from it.
+# RAG = Retrieve (find the note) -> Augment (put it in the prompt) -> Generate (model answers)
+# Rule: I type every code line myself and can explain it. Predict the output before running.
+
+from pathlib import Path
+import json
+import urllib.request
+
+VAULT = Path(r"C:\ai-stack\Zilla Vault\04 Sources")
+MODEL = "qwen3.5:4b"
+
+
+# ---------- 1. LOAD ----------
+# Make an empty dictionary called notes.
+# Loop over every .md file in VAULT (hint: VAULT.glob("*.md")).
+# Save each file's text in notes, using the file name as the key.
+# Print how many notes were loaded.
+notes = {}
+for file in VAULT.glob("*.md"):
+    notes[file.name] = file.read_text(encoding="utf-8")
+print(f"loaded {len(notes)} notes")
+
+# ---------- 2. RETRIEVE ----------
+# Write a function score(question, text) that returns
+# how many words the question and the text share (hint: set(...) & set(...)).
+# Ask the user for a question with input().
+# Pick the note name with the highest score (hint: max(notes, key=...)).
+# Print the best note's n
+STOPWORDS = {"the", "a", "an", "is", "are", "was", "what", "how", "why",
+             "i", "me", "my", "you", "to", "of", "in", "on", "for", "and",
+             "or", "do", "can", "it", "this", "that", "these", "with", "be"}
+def score(question, text, name=""):
+    q_words = set(question.lower().split()) - STOPWORDS
+    t_words = set(text.lower().split()) - STOPWORDS
+    title_words = set(name.lower().replace(".md", "").split("-"))
+    return len(q_words & t_words) + 3 * len(q_words & title_words)
+def retrieve(question, k=3):
+    scored = [(score(question, text, name), name) for name, text in notes.items()]
+    scored.sort(reverse=True)
+    return scored[:k]
+if __name__ == "__main__":
+    question = input("ask your vault: ")
+    results = retrieve(question)
+    for s, name in results:
+        print(f"  {s:>3}  {name}")
+    best = results[0][1]
+    if results[0][0] < 3:
+        print("\nAnswer:\nnot in my notes")
+        raise SystemExit
+
+    # ---------- 3. AUGMENT + GENERATE ----------
+    # Build a prompt: "Answer using only this note." + the note text + the question.
+    # Send it to Ollama at http://localhost:11434/api/generate
+    # with {"model": MODEL, "prompt": prompt, "stream": False} as JSON.
+    # Print the "response" field from the reply.
+    prompt = (
+        "You answer questions using ONLY the note below.\n"
+        "If the note does not answer the question, reply exactly: not in my notes\n"
+        f"Otherwise, answer briefly and end with: Source: {best}\n\n"
+        f"NOTE ({best}):\n{notes[best][:6000]}\n\n"
+        f"QUESTION: {question}"
+    )
+    body = json.dumps({"model": MODEL, "prompt": prompt, "stream": False, "think": False}).encode()
+    req = urllib.request.Request("http://localhost:11434/api/generate",
+                                data=body, headers={"Content-Type": "application/json"})
+   
+    try:
+        with urllib.request.urlopen(req) as resp:
+            reply = json.loads(resp.read())
+            print("\nAnswer:\n" + reply["response"])
+    except urllib.error.HTTPError as e:
+        print("Ollama error:", e.read().decode())
