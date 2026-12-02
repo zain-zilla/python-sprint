@@ -6,6 +6,7 @@
 from pathlib import Path
 import json
 import urllib.request
+import string
 
 VAULT = Path(r"C:\ai-stack\Zilla Vault\04 Sources")
 MODEL = "qwen3.5:4b"
@@ -29,11 +30,21 @@ print(f"loaded {len(notes)} notes")
 # Print the best note's n
 STOPWORDS = {"the", "a", "an", "is", "are", "was", "what", "how", "why",
              "i", "me", "my", "you", "to", "of", "in", "on", "for", "and",
-             "or", "do", "can", "it", "this", "that", "these", "with", "be"}
+             "or", "do", "can", "it", "this", "that", "these", "with", "be", "ai", "has"}
+def normalize(word):
+    word = word.lower().strip(string.punctuation)
+    if word in STOPWORDS:
+        return ""
+    word = word.replace("-", "")
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        word = word[:-1]
+    return word
+def to_words(text):
+    return {normalize(w) for w in text.split()} - {""}
 def score(question, text, name=""):
-    q_words = set(question.lower().split()) - STOPWORDS
-    t_words = set(text.lower().split()) - STOPWORDS
-    title_words = set(name.lower().replace(".md", "").split("-"))
+    q_words = to_words(question)
+    t_words = to_words(text)
+    title_words = to_words(name.replace(".md", "").replace("-", " "))
     return len(q_words & t_words) + 3 * len(q_words & title_words)
 def retrieve(question, k=3):
     scored = [(score(question, text, name), name) for name, text in notes.items()]
