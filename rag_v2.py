@@ -10,6 +10,7 @@ import string
 import os
 from dotenv import load_dotenv
 import time
+import urllib.error
 
 VAULT = Path(r"C:\ai-stack\Zilla Vault\04 Sources")
 load_dotenv()
@@ -57,11 +58,16 @@ def ask(prompt, model):
     body = json.dumps({"model": model, "prompt": prompt, "stream": False, "think": False}).encode()
     req = urllib.request.Request("http://localhost:11434/api/generate",
                                  data=body, headers={"Content-Type": "application/json"})
-    start = time.time()
-    with urllib.request.urlopen(req) as resp:
-        reply = json.loads(resp.read())
-    seconds = time.time() - start
-    return reply["response"], seconds
+    for attempt in range(3):
+        try:
+            start = time.time()
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                reply = json.loads(resp.read())
+            return reply["response"], time.time() - start
+        except urllib.error.URLError:
+            print(f"Ollama not reachable (try {attempt + 1} of 3). Is it running?")
+            time.sleep(3)
+    return "(no answer: start Ollama and try again)", 0
 if __name__ == "__main__":
     question = input("ask your vault: ")
     results = retrieve(question)
