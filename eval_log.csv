@@ -1,0 +1,5 @@
+2026-12-01,baseline v1 scoring,2/10
+2026-12-01,+ stopwords,1/10
+2026-12-01,+ title boost x3,7/10
+2026-12-02,+ normalize,7/10
+2026-12-02,fix ss plural + stopwords ai/has,8/10
