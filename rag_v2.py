@@ -7,10 +7,12 @@ from pathlib import Path
 import json
 import urllib.request
 import string
+import os
+from dotenv import load_dotenv
 
 VAULT = Path(r"C:\ai-stack\Zilla Vault\04 Sources")
-MODEL = "qwen3.5:4b"
-
+load_dotenv()
+MODEL = os.getenv("MODEL", "qwen3.5:4b")
 
 # ---------- 1. LOAD ----------
 # Make an empty dictionary called notes.
