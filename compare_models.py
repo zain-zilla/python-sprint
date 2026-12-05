@@ -1,4 +1,4 @@
-from rag_v2 import ask, retrieve, notes
+from rag_v2 import ask, ask_gemini, retrieve, notes
 
 MODELS = ["qwen3.5:4b", "llama3.2"]
 QUESTIONS = [
@@ -14,3 +14,5 @@ for q in QUESTIONS:
     for m in MODELS:
         answer, secs = ask(prompt, m)
         print(f"  {m:<12} {secs:5.1f}s  {answer[:150]}")
+    answer, secs = ask_gemini(prompt)
+    print(f"  {'gemini':<12} {secs:5.1f}s  {answer[:150]}")

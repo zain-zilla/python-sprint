@@ -11,6 +11,7 @@ import os
 from dotenv import load_dotenv
 import time
 import urllib.error
+import requests
 
 VAULT = Path(r"C:\ai-stack\Zilla Vault\04 Sources")
 load_dotenv()
@@ -68,6 +69,18 @@ def ask(prompt, model):
             print(f"Ollama not reachable (try {attempt + 1} of 3). Is it running?")
             time.sleep(3)
     return "(no answer: start Ollama and try again)", 0
+def ask_gemini(prompt, model="gemini-flash-lite-latest"):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return "(no answer: set GEMINI_API_KEY in .env)", 0
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+    body = {"contents": [{"parts": [{"text": prompt}]}]}
+    start = time.time()
+    resp = requests.post(url, headers=headers, json=body, timeout=60)
+    resp.raise_for_status()
+    reply = resp.json()
+    return reply["candidates"][0]["content"]["parts"][0]["text"], time.time() - start
 if __name__ == "__main__":
     question = input("ask your vault: ")
     results = retrieve(question)
