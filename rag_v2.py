@@ -69,13 +69,15 @@ def ask(prompt, model):
             print(f"Ollama not reachable (try {attempt + 1} of 3). Is it running?")
             time.sleep(3)
     return "(no answer: start Ollama and try again)", 0
-def ask_gemini(prompt, model="gemini-flash-lite-latest"):
+def ask_gemini(prompt, model="gemini-flash-lite-latest", temperature=None):
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         return "(no answer: set GEMINI_API_KEY in .env)", 0
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
     body = {"contents": [{"parts": [{"text": prompt}]}]}
+    if temperature is not None:
+        body["generationConfig"] = {"temperature": temperature}
     start = time.time()
     resp = requests.post(url, headers=headers, json=body, timeout=60)
     resp.raise_for_status()

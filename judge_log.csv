@@ -1,0 +1,7 @@
+date,question,model,judge_model,temp,score,reason
+2026-12-06,what are the levels to learn ai engineering,qwen3.5:4b,gemini-flash-lite-latest,0,5,The answer accurately and comprehensively summarizes the four levels of the AI engineering roadmap provided in the note.
+2026-12-06,what are the levels to learn ai engineering,llama3.2,gemini-flash-lite-latest,0,5,The answer accurately summarizes the 4-level AI engineer roadmap directly from the provided note.
+2026-12-06,why is human in the loop necessary,qwen3.5:4b,gemini-flash-lite-latest,0,5,The answer accurately and comprehensively reflects the reasons and details provided in the note regarding why human-in-the-loop authorization is necessary.
+2026-12-06,why is human in the loop necessary,llama3.2,gemini-flash-lite-latest,0,5,"Accurately reflects the key points from the note regarding machine speed, credential risks, and high-consequence actions."
+2026-12-06,how can i make quick money using claude,qwen3.5:4b,gemini-flash-lite-latest,0,5,"The note has no info on making money, and the answer correctly identifies this."
+2026-12-06,how can i make quick money using claude,llama3.2,gemini-flash-lite-latest,0,1,"The answer is completely unrelated to making quick money and instead hallucinates a method using Claude, Gemini, and `agy` based on the provided technical notes."
