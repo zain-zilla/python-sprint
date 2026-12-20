@@ -16,3 +16,10 @@ python list_nodes.py sample_workflow.json
 1. Print how many nodes are triggers (their type contains `Trigger`).
 2. Count the nodes by type with a dictionary, e.g. `{"httpRequest": 1, "gmail": 1}`.
 3. Run it on every `.json` file in a folder (hint: `Path("..\\import").glob("*.json")`).
+
+## Week 4: tests for the LLM judge
+- `test_llm_judge.py`: 3 pytest tests for `parse_judge()` (normal reply, empty reply, reply with no number first).
+```
+python -m pytest -v
+```
+**Why:** an unparseable judge reply scores 0 on purpose, so bad formats show up in the log instead of being guessed.
